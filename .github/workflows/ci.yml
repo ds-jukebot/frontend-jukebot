@@ -14,6 +14,10 @@ permissions:
   contents: read
   packages: read
 
+env:
+  NEXT_PUBLIC_API_URL: http://localhost:3001
+  NEXT_PUBLIC_WS_URL: ws://localhost:3001
+
 jobs:
   format:
     name: Prettier
@@ -66,9 +70,6 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    env:
-      NEXT_PUBLIC_API_URL: http://localhost:3001
-      NEXT_PUBLIC_WS_URL: ws://localhost:3001
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
