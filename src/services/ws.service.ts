@@ -14,6 +14,8 @@ export default class WSService {
           return this.wsEvents.emit("music_added", data.payload.music);
         case "music_removed":
           return this.wsEvents.emit("music_removed", data.payload.music);
+        case "music_updated":
+          return this.wsEvents.emit("music_updated", data.payload.music);
         case "queue_updated":
           return this.wsEvents.emit(
             "queue_updated",
@@ -22,6 +24,30 @@ export default class WSService {
           );
         case "pause_state_updated":
           return this.wsEvents.emit("pause_state_updated", data.payload.pause);
+        case "audio_effect_updated":
+          return this.wsEvents.emit(
+            "audio_effect_updated",
+            data.payload.effect,
+          );
+        case "reaction_received":
+          return this.wsEvents.emit("reaction_received", data.payload);
+        case "playlists_updated":
+          return this.wsEvents.emit(
+            "playlists_updated",
+            data.payload.playlists,
+          );
+        case "audio_effect_updated":
+          return this.wsEvents.emit(
+            "audio_effect_updated",
+            data.payload.effect,
+          );
+        case "reaction_received":
+          return this.wsEvents.emit("reaction_received", data.payload);
+        case "playlists_updated":
+          return this.wsEvents.emit(
+            "playlists_updated",
+            data.payload.playlists,
+          );
         case "error":
           return this.wsEvents.emit("ws_error", data.payload);
       }
