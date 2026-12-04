@@ -1,18 +1,19 @@
 {
-    "name": "jukebot",
-    "private": true,
-    "workspaces": [
-        "backend",
-        "frontend",
-        "types"
-    ],
+  "name": "jukebot",
+  "private": true,
+  "workspaces": [
+    "types",
+    "backend",
+    "frontend"
+  ],
     "scripts": {
         "lint": "npm run -ws --if-present lint",
         "format": "prettier -w .",
-        "build": "npm run -ws --if-present build"
+        "build": "npm run -ws --if-present build",
+        "migrate:legacy": "npm run migrate:legacy --workspace=backend"
     },
-    "devDependencies": {
-        "prettier": "^3.8.1",
-        "typescript": "^5.9.3"
-    }
+  "devDependencies": {
+    "prettier": "^3.8.1",
+    "typescript": "^5.9.3"
+  }
 }

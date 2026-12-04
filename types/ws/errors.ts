@@ -2,10 +2,12 @@ import type { BaseWSMessage } from "./base";
 
 export type WSErrorCode =
   | "BAD_REQUEST"
-  | "NOT_FOUND"
+  | "UNAUTHORIZED"
   | "FORBIDDEN"
-  | "INTERNAL"
+  | "NOT_FOUND"
+  | "RATE_LIMITED"
   | "INVALID_PAYLOAD"
+  | "INTERNAL"
   | "UNKNOWN";
 
 export interface WSErrorPayload {

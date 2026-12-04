@@ -1,4 +1,4 @@
-import GuildDashboard from "@/components/guild-dashboard";
+import { redirect } from "next/navigation";
 
 type Props = {
   params: Promise<{
@@ -6,7 +6,7 @@ type Props = {
   }>;
 };
 
-export default async function Page({ params }: Props) {
+export default async function LegacyDashboardGuildRedirect({ params }: Props) {
   const { guild_id } = await params;
-  return <GuildDashboard guildId={guild_id} />;
+  redirect(`/jam/${guild_id}`);
 }

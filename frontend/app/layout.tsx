@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
-import { Roboto } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
+import { AuthProvider } from "@/contexts/auth-context";
+import { Toaster } from "@/components/ui/sonner";
 
-const roboto = Roboto({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Jukebot",
-  description: "A music player Discord bot",
+  title: "Jukebot — Discord Jam",
+  description:
+    "Salle de Jam musicale collaborative synchronisée avec votre salon vocal Discord.",
 };
 
 export default function RootLayout({
@@ -18,10 +21,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${roboto.className} antialiased`}>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          {children}
+    <html lang="fr" className="dark" suppressHydrationWarning>
+      <body className={`${jakarta.className} antialiased min-h-screen`}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          forcedTheme="dark"
+          disableTransitionOnChange
+        >
+          <AuthProvider>
+            {children}
+            <Toaster richColors position="top-right" />
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

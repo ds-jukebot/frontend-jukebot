@@ -1,6 +1,7 @@
-import { Jukebot } from "@/bot/jukebot";
-import DataParser from "@/utils/parser";
 import { ChannelType } from "discord.js";
+import { Jukebot } from "@/bot/jukebot";
+import LibraryService from "@/services/library.service";
+import { DiscordUser } from "@jukebot/types";
 
 export default class GuildsService {
   private static async getJukebox(jukebot: Jukebot, guildId: string) {
@@ -8,7 +9,6 @@ export default class GuildsService {
     if (!guildJukebox) {
       throw new Error(`Impossible de créer la jukebox du serveur ${guildId}`);
     }
-
     return guildJukebox;
   }
 
@@ -17,32 +17,38 @@ export default class GuildsService {
   }
 
   static async getSelectedChannel(jukebot: Jukebot, guildId: string) {
-    return (await this.getJukebox(jukebot, guildId)).voiceChannelId;
+    return (await this.getJukebox(jukebot, guildId)).voiceChannelId ?? null;
   }
 
   static async getMusics(jukebot: Jukebot, guildId: string) {
     return await jukebot.getMusics(guildId);
   }
 
-  static async getCurrentMusic(jukebot: Jukebot, guildId: string) {
-    return (await this.getJukebox(jukebot, guildId)).currentMusic;
+  static async getCurrentItem(jukebot: Jukebot, guildId: string) {
+    return (await this.getJukebox(jukebot, guildId)).currentItem;
   }
 
   static async addToQueue(
     jukebot: Jukebot,
     guildId: string,
     musicHash: string,
+    addedBy: DiscordUser | null,
+    playNext = false,
   ) {
-    const music = await DataParser.getMusic(guildId, musicHash);
+    const music = await LibraryService.getMusic(guildId, musicHash);
+    if (!music) {
+      throw new Error("Musique introuvable dans la bibliothèque.");
+    }
     const jukebox = await this.getJukebox(jukebot, guildId);
-
-    jukebox.queue.push(music);
-
-    return music;
+    return await jukebox.enqueue(music, addedBy, playNext);
   }
 
   static async getQueue(jukebot: Jukebot, guildId: string) {
-    return (await this.getJukebox(jukebot, guildId)).queue || [];
+    return (await this.getJukebox(jukebot, guildId)).getPublicQueue();
+  }
+
+  static async getHistory(jukebot: Jukebot, guildId: string) {
+    return (await this.getJukebox(jukebot, guildId)).history;
   }
 
   static async getPauseState(jukebot: Jukebot, guildId: string) {

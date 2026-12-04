@@ -6,7 +6,7 @@ type Props = {
   }>;
 };
 
-export default async function Page({ params }: Props) {
+export default async function LegacyJukeboxRedirect({ params }: Props) {
   const { guild_id } = await params;
-  redirect(`/dashboard/${guild_id}`);
+  redirect(`/jam/${guild_id}`);
 }

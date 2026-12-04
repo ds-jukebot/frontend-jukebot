@@ -15,6 +15,15 @@ function requiredEnv(name: string) {
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: rootDir,
+  images: {
+    unoptimized: true,
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "cdn.discordapp.com",
+      },
+    ],
+  },
   env: {
     NEXT_PUBLIC_API_URL: requiredEnv("NEXT_PUBLIC_API_URL"),
     NEXT_PUBLIC_WS_URL: requiredEnv("NEXT_PUBLIC_WS_URL"),

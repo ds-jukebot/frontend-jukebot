@@ -9,6 +9,13 @@ services:
       PORT: ${PORT:-3001}
       DATA_PATH: /data
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      DISCORD_TOKEN: ${DISCORD_TOKEN:-}
+      DISCORD_APP_ID: ${DISCORD_APP_ID:-}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:-http://localhost:3001/api/v1/auth/callback}
+      JWT_SECRET: ${JWT_SECRET:-}
+      COOKIE_NAME: ${COOKIE_NAME:-jukebot_session}
     network_mode: host
     volumes:
       - ./data:/data
