@@ -77,6 +77,39 @@ export async function fetchBotGuildIds(): Promise<Set<string> | null> {
   }
 }
 
+export function getPublicOrigin(req: {
+  headers: Headers;
+  nextUrl: { origin: string; protocol: string };
+}): string {
+  const forwardedHost = req.headers
+    .get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim();
+  const forwardedProto = req.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim();
+  if (forwardedHost && !forwardedHost.startsWith("0.0.0.0")) {
+    return `${forwardedProto || "http"}://${forwardedHost}`;
+  }
+
+  const host = req.headers.get("host")?.trim();
+  if (host && !host.startsWith("0.0.0.0")) {
+    const proto = req.nextUrl.protocol.replace(":", "") || "http";
+    return `${proto}://${host}`;
+  }
+
+  if (process.env.DISCORD_REDIRECT_URI) {
+    try {
+      return new URL(process.env.DISCORD_REDIRECT_URI).origin;
+    } catch {
+      // Fallback below
+    }
+  }
+
+  return req.nextUrl.origin;
+}
+
 export function mapDiscordGuilds(
   discordGuilds: DiscordApiGuild[],
   botGuildIds: Set<string> | null,

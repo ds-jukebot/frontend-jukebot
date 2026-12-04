@@ -1,18 +1,18 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { OAUTH_STATE_COOKIE_NAME } from "@/lib/session";
+import { getPublicOrigin, OAUTH_STATE_COOKIE_NAME } from "@/lib/session";
 
 export async function GET(req: NextRequest) {
+  const origin = getPublicOrigin(req);
   const clientId = process.env.DISCORD_CLIENT_ID;
   if (!clientId) {
     return NextResponse.redirect(
-      new URL("/login?error=missing_discord_client_id", req.url),
+      new URL("/login?error=missing_discord_client_id", origin),
     );
   }
 
   const redirectUri =
-    process.env.DISCORD_REDIRECT_URI ||
-    `${req.nextUrl.origin}/api/auth/discord/callback`;
+    process.env.DISCORD_REDIRECT_URI || `${origin}/api/auth/discord/callback`;
 
   const state = crypto.randomBytes(16).toString("hex");
 
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
   res.cookies.set(OAUTH_STATE_COOKIE_NAME, state, {
     httpOnly: true,
     sameSite: "lax",
-    secure: req.nextUrl.protocol === "https:",
+    secure: origin.startsWith("https://"),
     path: "/",
     maxAge: 60 * 10, // 10 minutes
   });

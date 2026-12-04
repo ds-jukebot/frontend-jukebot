@@ -3,6 +3,7 @@ import type { DiscordUser, Guild } from "@ds-jukebot/ui";
 import {
   encodeSession,
   fetchBotGuildIds,
+  getPublicOrigin,
   mapDiscordGuilds,
   OAUTH_STATE_COOKIE_NAME,
   SESSION_COOKIE_NAME,
@@ -23,13 +24,14 @@ interface DiscordApiUser {
 }
 
 export async function GET(req: NextRequest) {
+  const origin = getPublicOrigin(req);
   const code = req.nextUrl.searchParams.get("code");
   const state = req.nextUrl.searchParams.get("state");
   const savedState = req.cookies.get(OAUTH_STATE_COOKIE_NAME)?.value;
 
   if (!code || !state || !savedState || state !== savedState) {
     return NextResponse.redirect(
-      new URL("/login?error=invalid_state", req.url),
+      new URL("/login?error=invalid_state", origin),
     );
   }
 
@@ -37,13 +39,12 @@ export async function GET(req: NextRequest) {
   const clientSecret = process.env.DISCORD_CLIENT_SECRET;
   if (!clientId || !clientSecret) {
     return NextResponse.redirect(
-      new URL("/login?error=missing_discord_config", req.url),
+      new URL("/login?error=missing_discord_config", origin),
     );
   }
 
   const redirectUri =
-    process.env.DISCORD_REDIRECT_URI ||
-    `${req.nextUrl.origin}/api/auth/discord/callback`;
+    process.env.DISCORD_REDIRECT_URI || `${origin}/api/auth/discord/callback`;
 
   try {
     const tokenRes = await fetch("https://discord.com/api/oauth2/token", {
@@ -63,7 +64,7 @@ export async function GET(req: NextRequest) {
     if (!tokenRes.ok) {
       console.error("Discord token exchange failed:", await tokenRes.text());
       return NextResponse.redirect(
-        new URL("/login?error=token_exchange_failed", req.url),
+        new URL("/login?error=token_exchange_failed", origin),
       );
     }
 
@@ -83,7 +84,7 @@ export async function GET(req: NextRequest) {
     if (!userRes.ok || !guildsRes.ok) {
       console.error("Discord user/guilds fetch failed");
       return NextResponse.redirect(
-        new URL("/login?error=discord_fetch_failed", req.url),
+        new URL("/login?error=discord_fetch_failed", origin),
       );
     }
 
@@ -106,12 +107,12 @@ export async function GET(req: NextRequest) {
       tokenType: tokenData.token_type,
     });
 
-    const res = NextResponse.redirect(new URL("/server", req.url));
+    const res = NextResponse.redirect(new URL("/server", origin));
     res.cookies.delete(OAUTH_STATE_COOKIE_NAME);
     res.cookies.set(SESSION_COOKIE_NAME, sessionToken, {
       httpOnly: true,
       sameSite: "lax",
-      secure: req.nextUrl.protocol === "https:",
+      secure: origin.startsWith("https://"),
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });
@@ -120,7 +121,7 @@ export async function GET(req: NextRequest) {
   } catch (err) {
     console.error("Discord OAuth callback error:", err);
     return NextResponse.redirect(
-      new URL("/login?error=oauth_unexpected_error", req.url),
+      new URL("/login?error=oauth_unexpected_error", origin),
     );
   }
 }
