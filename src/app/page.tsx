@@ -2,16 +2,18 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { fetchSession } from "@/lib/auth";
+import { AuthGuard } from "@/components/auth/auth-guard";
 
-export default function Page() {
+function RedirectToServer() {
   const router = useRouter();
 
   useEffect(() => {
-    fetchSession().then((data) => {
-      router.replace(data.user ? "/server" : "/login");
-    });
+    router.replace("/server");
   }, [router]);
 
   return null;
+}
+
+export default function Page() {
+  return <AuthGuard>{() => <RedirectToServer />}</AuthGuard>;
 }
