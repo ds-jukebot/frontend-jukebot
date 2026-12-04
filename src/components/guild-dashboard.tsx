@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { RefreshCw, WifiOff } from "lucide-react";
 import { toast } from "sonner";
 import axios, { HttpStatusCode } from "axios";
@@ -36,11 +37,14 @@ import {
   type Track,
 } from "@ds-jukebot/ui";
 import { getEnvVar } from "@/config/constants";
+import { logoutSession } from "@/lib/auth";
 import ApiService from "@/services/api.service";
 import WSService from "@/services/ws.service";
 
 type Props = {
   guildId: string;
+  user?: DiscordUser;
+  guild?: Guild;
 };
 
 const AUDIO_EFFECTS: AudioEffect[] = [
@@ -88,7 +92,8 @@ function musicToTrack(music: Music): Track {
   };
 }
 
-export default function GuildDashboard({ guildId }: Props) {
+export default function GuildDashboard({ guildId, user, guild }: Props) {
+  const router = useRouter();
   const retryDelayMs = 10000;
   const wsUrl = `${getEnvVar("NEXT_PUBLIC_WS_URL")}/${guildId}`;
 
@@ -124,8 +129,8 @@ export default function GuildDashboard({ guildId }: Props) {
   const [botSettings, setBotSettings] =
     useState<BotGuildSettings>(DEFAULT_SETTINGS);
 
-  const currentUser: DiscordUser = { username: "Discord" };
-  const currentGuild: Guild = {
+  const currentUser: DiscordUser = user ?? { username: "Discord" };
+  const currentGuild: Guild = guild ?? {
     id: guildId,
     name: `Serveur ${guildId.slice(0, 6)}`,
     role: "admin",
@@ -419,6 +424,10 @@ export default function GuildDashboard({ guildId }: Props) {
         user={currentUser}
         currentGuild={currentGuild}
         onOpenSettings={() => setBotSettingsOpen(true)}
+        onDisconnect={async () => {
+          await logoutSession();
+          router.replace("/login");
+        }}
       />
 
       <div className="flex min-h-0 flex-1">
