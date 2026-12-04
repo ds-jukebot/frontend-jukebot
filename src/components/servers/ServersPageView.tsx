@@ -3,10 +3,11 @@
 import { useRouter } from "next/navigation";
 import { ServerList, TopBar, type Guild } from "@ds-jukebot/ui";
 import { AuthGuard } from "@/components/auth/auth-guard";
-import { logoutSession } from "@/lib/auth";
+import { useLogout } from "@/hooks/use-logout";
 
 export function ServersPageView() {
   const router = useRouter();
+  const handleDisconnect = useLogout();
 
   const handleInviteBot = (guild: Guild, botClientId: string | null) => {
     if (!botClientId) return;
@@ -23,13 +24,7 @@ export function ServersPageView() {
     <AuthGuard>
       {({ user, guilds, botClientId }) => (
         <div className="bg-background text-foreground flex min-h-screen flex-col">
-          <TopBar
-            user={user}
-            onDisconnect={async () => {
-              await logoutSession();
-              router.replace("/login");
-            }}
-          />
+          <TopBar user={user} onDisconnect={handleDisconnect} />
           <ServerList
             guilds={guilds}
             onOpenGuild={(guild) => router.push(`/dashboard?guild=${guild.id}`)}

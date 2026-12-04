@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { RefreshCw, WifiOff } from "lucide-react";
 import { toast } from "sonner";
 import axios, { HttpStatusCode } from "axios";
@@ -37,7 +36,7 @@ import {
   type Track,
 } from "@ds-jukebot/ui";
 import { getEnvVar } from "@/config/constants";
-import { logoutSession } from "@/lib/auth";
+import { useLogout } from "@/hooks/use-logout";
 import ApiService from "@/services/api.service";
 import WSService from "@/services/ws.service";
 
@@ -93,7 +92,7 @@ function musicToTrack(music: Music): Track {
 }
 
 export default function GuildDashboard({ guildId, user, guild }: Props) {
-  const router = useRouter();
+  const handleDisconnect = useLogout();
   const retryDelayMs = 10000;
   const wsUrl = `${getEnvVar("NEXT_PUBLIC_WS_URL")}/${guildId}`;
 
@@ -424,10 +423,7 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
         user={currentUser}
         currentGuild={currentGuild}
         onOpenSettings={() => setBotSettingsOpen(true)}
-        onDisconnect={async () => {
-          await logoutSession();
-          router.replace("/login");
-        }}
+        onDisconnect={handleDisconnect}
       />
 
       <div className="flex min-h-0 flex-1">

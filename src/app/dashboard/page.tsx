@@ -2,8 +2,7 @@
 
 import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AuthGuard } from "@/components/auth/auth-guard";
-import GuildDashboard from "@/components/guild-dashboard";
+import { ProtectedGuildDashboard } from "@/components/protected-guild-dashboard";
 
 function DashboardContent() {
   const router = useRouter();
@@ -18,14 +17,7 @@ function DashboardContent() {
 
   if (!guildId) return null;
 
-  return (
-    <AuthGuard>
-      {({ user, guilds }) => {
-        const guild = guilds.find((g) => g.id === guildId);
-        return <GuildDashboard guildId={guildId} user={user} guild={guild} />;
-      }}
-    </AuthGuard>
-  );
+  return <ProtectedGuildDashboard guildId={guildId} />;
 }
 
 export default function Page() {
