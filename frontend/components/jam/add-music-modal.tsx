@@ -244,11 +244,11 @@ export function AddMusicModal({
               onClick={() => fileInputRef.current?.click()}
               className={`rounded-2xl border-2 border-dashed p-7 text-center cursor-pointer transition-colors ${
                 dragging
-                  ? "border-violet-400 bg-violet-500/10"
+                  ? "border-primary bg-primary/10"
                   : "border-white/15 hover:border-white/30 bg-white/[0.02]"
               }`}
             >
-              <Upload className="size-7 mx-auto mb-2 text-violet-400" />
+              <Upload className="size-7 mx-auto mb-2 text-primary-soft" />
               <p className="text-sm font-medium">
                 Glissez vos MP3, WAV, OGG, FLAC ici
               </p>

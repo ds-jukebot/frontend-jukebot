@@ -13,8 +13,6 @@ const AUDIO_FX_FILTER_MAP: Record<AudioFxPreset, string | null> = {
   slowed_reverb: "asetrate=48000*0.85,aresample=48000,aecho=0.8:0.88:60:0.4",
   bassboost: "bass=g=12:f=110:w=0.6",
   "8d": "apulsator=hz=0.125",
-  christmas:
-    "chorus=0.55:0.9:45|60:0.4|0.32:0.25|0.4:1.8|2.2,aecho=0.8:0.88:85|170:0.35|0.2,treble=g=5:f=5500,bass=g=2.5:f=100",
 };
 
 export interface ProbeAudioResult {

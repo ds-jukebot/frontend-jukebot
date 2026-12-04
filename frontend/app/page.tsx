@@ -24,6 +24,7 @@ import { DiscordAvatar } from "@/components/ui/discord-avatar";
 import {
   ChristmasLightsBar,
   SantaHatIcon,
+  SantaSleighFlyby,
   SnowfallOverlay,
   useChristmasTheme,
 } from "@/components/seasonal/christmas-decor";
@@ -87,11 +88,15 @@ function PortalContent() {
   return (
     <div className="min-h-screen flex flex-col relative">
       <SnowfallOverlay enabled={christmas.enabled} />
+      <SantaSleighFlyby
+        enabled={christmas.enabled}
+        triggerCount={christmas.sleighTrigger}
+      />
       <header className="border-b border-white/10 bg-black/30 backdrop-blur-xl sticky top-0 z-20">
         <ChristmasLightsBar enabled={christmas.enabled} />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="relative size-9 rounded-xl bg-violet-600 flex items-center justify-center shadow-lg shadow-violet-600/25">
+            <div className="relative size-9 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/25">
               <Disc3 className="size-5 text-white animate-spin [animation-duration:8s]" />
               {christmas.enabled && (
                 <SantaHatIcon className="absolute -top-3 -right-2 w-7 h-5 pointer-events-none" />
@@ -99,13 +104,18 @@ function PortalContent() {
             </div>
             <div className="flex items-center flex-wrap gap-2">
               <span className="font-bold text-lg tracking-tight">Jukebot</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-primary/20 text-primary-soft border border-primary/30">
                 Discord Jam
               </span>
               {christmas.enabled && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                <button
+                  type="button"
+                  onClick={christmas.triggerSleigh}
+                  title="Cliquer pour faire passer le traîneau du Père Noël !"
+                  className="text-xs px-2 py-0.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 active:scale-95 transition-all cursor-pointer"
+                >
                   Édition Noël ❄️
-                </span>
+                </button>
               )}
             </div>
           </div>
@@ -175,13 +185,13 @@ function PortalContent() {
           </div>
         ) : !user ? (
           <div className="flex flex-col items-center text-center py-14 sm:py-24 max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs font-medium mb-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/15 border border-primary/30 text-primary-soft text-xs font-medium mb-6">
               <Sparkles className="size-3.5" />
               Votre Spotify Jam collaboratif sur Discord
             </div>
             <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white">
               Partagez le contrôle du son en{" "}
-              <span className="text-violet-400">vocal.</span>
+              <span className="text-primary-soft">vocal.</span>
             </h1>
             <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-xl leading-relaxed">
               Connectez-vous avec Discord, rejoignez la salle Jam de votre
@@ -202,22 +212,22 @@ function PortalContent() {
             </div>
 
             <div className="mt-14 grid grid-cols-1 sm:grid-cols-3 gap-4 w-full text-left">
-              <div className="rounded-2xl border border-white/10 bg-[#13131d] p-5 transition-transform duration-150 hover:-translate-y-0.5 hover:border-violet-500/40">
-                <ShieldCheck className="size-5 text-violet-400 mb-2.5" />
+              <div className="rounded-2xl border border-white/10 bg-[#13131d] p-5 transition-transform duration-150 hover:-translate-y-0.5 hover:border-primary/40">
+                <ShieldCheck className="size-5 text-primary-soft mb-2.5" />
                 <h3 className="font-semibold text-sm">Rôles & Permissions</h3>
                 <p className="text-xs text-muted-foreground mt-1">
                   Admins automatiquement complets, rôles DJ et accès sur mesure.
                 </p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-[#13131d] p-5 transition-transform duration-150 hover:-translate-y-0.5 hover:border-violet-500/40">
-                <Headphones className="size-5 text-violet-400 mb-2.5" />
+              <div className="rounded-2xl border border-white/10 bg-[#13131d] p-5 transition-transform duration-150 hover:-translate-y-0.5 hover:border-primary/40">
+                <Headphones className="size-5 text-primary-soft mb-2.5" />
                 <h3 className="font-semibold text-sm">Lecteur & FX Temps Réel</h3>
                 <p className="text-xs text-muted-foreground mt-1">
                   Slider fluide, Nightcore, Slowed+Reverb, Bass Boost & 8D.
                 </p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-[#13131d] p-5 transition-transform duration-150 hover:-translate-y-0.5 hover:border-violet-500/40">
-                <Radio className="size-5 text-violet-400 mb-2.5" />
+              <div className="rounded-2xl border border-white/10 bg-[#13131d] p-5 transition-transform duration-150 hover:-translate-y-0.5 hover:border-primary/40">
+                <Radio className="size-5 text-primary-soft mb-2.5" />
                 <h3 className="font-semibold text-sm">Blind Test & Vibe Meter</h3>
                 <p className="text-xs text-muted-foreground mt-1">
                   Quiz sur votre bibliothèque, vote-skip, Soundpad et réactions.
@@ -281,7 +291,7 @@ function PortalContent() {
                           <Link
                             key={guild.id}
                             href={`/jam/${guild.id}`}
-                            className="group rounded-2xl border border-white/10 bg-[#13131d] hover:bg-[#1a1a28] hover:border-violet-500/50 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-150 p-5 flex flex-col justify-between gap-4"
+                            className="group rounded-2xl border border-white/10 bg-[#13131d] hover:bg-[#1a1a28] hover:border-primary/50 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-150 p-5 flex flex-col justify-between gap-4"
                           >
                             <div className="flex items-start gap-3.5">
                               {iconUrl ? (
@@ -293,17 +303,17 @@ function PortalContent() {
                                   className="size-12 rounded-xl object-cover border border-white/10 shrink-0"
                                 />
                               ) : (
-                                <div className="size-12 rounded-xl bg-violet-600 flex items-center justify-center font-bold text-lg text-white shrink-0">
+                                <div className="size-12 rounded-xl bg-primary flex items-center justify-center font-bold text-lg text-primary-foreground shrink-0">
                                   {guild.name.slice(0, 2).toUpperCase()}
                                 </div>
                               )}
                               <div className="min-w-0 flex-1">
-                                <h3 className="font-semibold truncate group-hover:text-violet-300 transition-colors">
+                                <h3 className="font-semibold truncate group-hover:text-primary-soft transition-colors">
                                   {guild.name}
                                 </h3>
                                 <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
                                   {(guild.isOwner || guild.isAdmin) && (
-                                    <span className="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30 text-[10px] font-medium">
+                                    <span className="px-1.5 py-0.5 rounded bg-primary/20 text-primary-soft border border-primary/30 text-[10px] font-medium">
                                       Admin
                                     </span>
                                   )}
@@ -328,7 +338,7 @@ function PortalContent() {
                                   Prêt pour un Jam
                                 </span>
                               )}
-                              <span className="text-xs font-medium text-violet-300 group-hover:translate-x-0.5 transition-transform shrink-0">
+                              <span className="text-xs font-medium text-primary-soft group-hover:translate-x-0.5 transition-transform shrink-0">
                                 Rejoindre →
                               </span>
                             </div>

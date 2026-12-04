@@ -16,6 +16,7 @@ import { SoundpadSheet } from "@/components/jam/soundpad-sheet";
 import { StatsDialog } from "@/components/jam/stats-dialog";
 import { PermissionsDialog } from "@/components/jam/permissions-dialog";
 import {
+  SantaSleighFlyby,
   SnowfallOverlay,
   useChristmasTheme,
 } from "@/components/seasonal/christmas-decor";
@@ -175,6 +176,10 @@ export function JamRoom({ guildId }: JamRoomProps) {
   return (
     <div className="h-screen flex flex-col overflow-hidden relative">
       <SnowfallOverlay enabled={christmas.enabled} />
+      <SantaSleighFlyby
+        enabled={christmas.enabled}
+        triggerCount={christmas.sleighTrigger}
+      />
       <audio
         ref={previewAudioRef}
         onEnded={() => setPreviewHash(null)}
@@ -197,6 +202,7 @@ export function JamRoom({ guildId }: JamRoomProps) {
         }
         christmasEnabled={christmas.enabled}
         onToggleChristmas={christmas.toggle}
+        onTriggerSleigh={christmas.triggerSleigh}
         onSelectChannel={(channelId) =>
           jam.send({ type: "update_vc", payload: { channelId } })
         }
@@ -242,7 +248,7 @@ export function JamRoom({ guildId }: JamRoomProps) {
           <SheetTrigger asChild>
             <Button
               size="sm"
-              className="rounded-full shadow-xl bg-violet-600 hover:bg-violet-500 text-white gap-1.5"
+              className="rounded-full shadow-xl bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5"
             >
               <ListMusic className="size-4" />
               File ({jam.queue.length})

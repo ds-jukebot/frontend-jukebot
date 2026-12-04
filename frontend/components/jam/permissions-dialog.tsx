@@ -97,7 +97,7 @@ export function PermissionsDialog({
       <DialogContent className="max-w-2xl bg-[#12121d] border-white/10">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Shield className="size-5 text-violet-400" />
+            <Shield className="size-5 text-primary-soft" />
             Permissions des rôles Discord
           </DialogTitle>
           <DialogDescription>
@@ -127,7 +127,7 @@ export function PermissionsDialog({
                 onChange={(e) =>
                   setConfig({ ...config, openJamMode: e.target.checked })
                 }
-                className="size-4 accent-violet-500"
+                className="size-4 accent-primary"
               />
             </label>
 
@@ -142,7 +142,7 @@ export function PermissionsDialog({
                       onClick={() => setSelectedRoleId(role.id)}
                       className={`w-full text-left px-3 py-2 rounded-lg text-sm flex items-center justify-between transition-colors ${
                         selectedRoleId === role.id
-                          ? "bg-violet-500/20 border border-violet-500/40 text-white"
+                          ? "bg-primary/20 border border-primary/40 text-white"
                           : "hover:bg-white/5 border border-transparent text-muted-foreground"
                       }`}
                     >
@@ -177,7 +177,7 @@ export function PermissionsDialog({
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleFlag(selectedRole.id, flag)}
-                          className="mt-1 size-4 accent-violet-500"
+                          className="mt-1 size-4 accent-primary"
                         />
                         <div className="min-w-0">
                           <p className="text-sm font-medium leading-tight">

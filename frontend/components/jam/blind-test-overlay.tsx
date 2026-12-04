@@ -143,7 +143,7 @@ export function BlindTestOverlay({
 
             {blindTest.status === "playing_round" && (
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-center space-y-4">
-                <Disc3 className="size-12 mx-auto text-violet-400 animate-spin [animation-duration:3s]" />
+                <Disc3 className="size-12 mx-auto text-primary-soft animate-spin [animation-duration:3s]" />
                 {blindTest.hint ? (
                   <p className="font-mono tracking-widest text-sm text-amber-300">
                     Indice : {blindTest.hint}
@@ -210,7 +210,7 @@ export function BlindTestOverlay({
                       className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-sm"
                     >
                       <div className="flex items-center gap-2.5">
-                        <span className="font-bold text-violet-400 w-4">
+                        <span className="font-bold text-primary-soft w-4">
                           #{idx + 1}
                         </span>
                         <DiscordAvatar user={entry.user} size={24} />

@@ -39,7 +39,7 @@ export function DiscordAvatar({
   return (
     <div
       className={cn(
-        "rounded-full shrink-0 flex items-center justify-center bg-violet-600 text-white font-semibold border border-white/15 select-none",
+        "rounded-full shrink-0 flex items-center justify-center bg-primary text-primary-foreground font-semibold border border-white/15 select-none",
         className,
       )}
       style={{

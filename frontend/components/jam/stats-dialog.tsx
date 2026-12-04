@@ -66,7 +66,7 @@ export function StatsDialog({ open, onOpenChange, guildId }: StatsDialogProps) {
           <div className="space-y-6">
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 flex items-center gap-3">
-                <Music2 className="size-8 text-violet-400" />
+                <Music2 className="size-8 text-primary-soft" />
                 <div>
                   <p className="text-2xl font-bold">{stats.totalPlays}</p>
                   <p className="text-xs text-muted-foreground">
@@ -105,7 +105,7 @@ export function StatsDialog({ open, onOpenChange, guildId }: StatsDialogProps) {
                         className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="text-xs font-bold text-violet-400 w-4">
+                          <span className="text-xs font-bold text-primary-soft w-4">
                             #{idx + 1}
                           </span>
                           <div className="min-w-0">

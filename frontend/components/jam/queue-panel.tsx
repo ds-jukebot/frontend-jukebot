@@ -70,8 +70,8 @@ function SortableQueueRow({
     <div
       ref={setNodeRef}
       style={style}
-      className={`animate-queue-in rounded-xl border border-white/10 bg-[#0e0e16] hover:border-violet-500/35 transition-colors p-2.5 flex items-center gap-2.5 ${
-        isDragging ? "opacity-65 ring-2 ring-violet-500 z-10 bg-[#191927]" : ""
+      className={`animate-queue-in rounded-xl border border-white/10 bg-[#0e0e16] hover:border-primary/35 transition-colors p-2.5 flex items-center gap-2.5 ${
+        isDragging ? "opacity-65 ring-2 ring-primary z-10 bg-[#191927]" : ""
       }`}
     >
       {canOrganize ? (
@@ -194,15 +194,15 @@ export function QueuePanel({
         }`}
       >
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span className="uppercase tracking-wider font-semibold text-violet-400">
+          <span className="uppercase tracking-wider font-semibold text-primary-soft">
             En cours dans le Jam
           </span>
           {currentItem && !playback.pause && (
             <div className="flex items-end gap-0.5 h-3.5">
-              <span className="w-1 bg-violet-400 rounded-full h-full eq-bar-1 origin-bottom" />
-              <span className="w-1 bg-violet-400 rounded-full h-full eq-bar-2 origin-bottom" />
-              <span className="w-1 bg-violet-400 rounded-full h-full eq-bar-3 origin-bottom" />
-              <span className="w-1 bg-violet-400 rounded-full h-full eq-bar-4 origin-bottom" />
+              <span className="w-1 bg-primary-soft rounded-full h-full eq-bar-1 origin-bottom" />
+              <span className="w-1 bg-primary-soft rounded-full h-full eq-bar-2 origin-bottom" />
+              <span className="w-1 bg-primary-soft rounded-full h-full eq-bar-3 origin-bottom" />
+              <span className="w-1 bg-primary-soft rounded-full h-full eq-bar-4 origin-bottom" />
             </div>
           )}
         </div>
@@ -210,7 +210,7 @@ export function QueuePanel({
         {currentItem ? (
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <div className="relative size-14 rounded-xl shrink-0 bg-violet-600/20 border border-violet-500/35 text-violet-300 flex items-center justify-center">
+              <div className="relative size-14 rounded-xl shrink-0 bg-primary/20 border border-primary/35 text-primary-soft flex items-center justify-center">
                 <Disc3
                   className={`size-7 ${!playback.pause ? "animate-spin [animation-duration:4s]" : ""}`}
                 />
@@ -242,7 +242,7 @@ export function QueuePanel({
                     key={emoji}
                     type="button"
                     onClick={() => onSendReaction(emoji)}
-                    className="size-7 rounded-full bg-white/5 hover:bg-violet-600/25 hover:scale-125 active:scale-90 transition-all duration-150 flex items-center justify-center text-sm"
+                    className="size-7 rounded-full bg-white/5 hover:bg-primary/25 hover:scale-125 active:scale-90 transition-all duration-150 flex items-center justify-center text-sm"
                     title={`Réagir ${emoji}`}
                   >
                     {emoji}
@@ -312,7 +312,7 @@ export function QueuePanel({
             disabled={!canAddQueue}
             onClick={onTriggerChaos}
             title="Mode Chaos (injecter 5 sons oubliés)"
-            className="size-7 text-violet-400 active:scale-90 transition-transform"
+            className="size-7 text-primary-soft active:scale-90 transition-transform"
           >
             <Dices className="size-3.5" />
           </Button>

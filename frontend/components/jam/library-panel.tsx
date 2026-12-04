@@ -331,14 +331,14 @@ export function LibraryPanel({
     >
       {/* Direct Drag & Drop Overlay */}
       {isDraggingOver && (
-        <div className="absolute inset-0 z-30 bg-[#0c0c12]/90 border-2 border-dashed border-violet-500 rounded-2xl flex flex-col items-center justify-center gap-3 pointer-events-none animate-pop">
-          <div className="size-16 rounded-2xl bg-violet-600/20 border border-violet-500/40 flex items-center justify-center text-violet-300">
+        <div className="absolute inset-0 z-30 bg-[#0c0c12]/90 border-2 border-dashed border-primary rounded-2xl flex flex-col items-center justify-center gap-3 pointer-events-none animate-pop">
+          <div className="size-16 rounded-2xl bg-primary/20 border border-primary/40 flex items-center justify-center text-primary-soft">
             <Upload className="size-8" />
           </div>
           <p className="text-lg font-bold text-white">
             Déposez vos fichiers audio ici
           </p>
-          <p className="text-sm text-violet-300">
+          <p className="text-sm text-primary-soft">
             Importation rapide directe dans la bibliothèque
           </p>
         </div>
@@ -373,7 +373,7 @@ export function LibraryPanel({
                 size="sm"
                 disabled={!canUpload}
                 onClick={() => setPlaylistModalOpen(true)}
-                className="gap-1.5 bg-violet-600 hover:bg-violet-500 text-white active:scale-95 transition-transform"
+                className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground active:scale-95 transition-transform"
               >
                 <Plus className="size-4" />
                 Nouvelle playlist
@@ -387,7 +387,7 @@ export function LibraryPanel({
                   setIsDraggingOver(false);
                   setUploadOpen(true);
                 }}
-                className="gap-1.5 bg-violet-600 hover:bg-violet-500 text-white active:scale-95 transition-transform"
+                className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground active:scale-95 transition-transform"
               >
                 <Upload className="size-3.5" />
                 Importer
@@ -398,14 +398,14 @@ export function LibraryPanel({
 
         {/* Inline Direct Drop Upload Banner */}
         {quickUploadStatus && (
-          <div className="rounded-xl border border-violet-500/35 bg-violet-600/15 px-3.5 py-2.5 space-y-1.5 animate-queue-in">
+          <div className="rounded-xl border border-primary/35 bg-primary/15 px-3.5 py-2.5 space-y-1.5 animate-queue-in">
             <div className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-2 font-medium text-violet-200 truncate">
+              <span className="flex items-center gap-2 font-medium text-primary-soft truncate">
                 <Loader2 className="size-3.5 animate-spin shrink-0" />
                 Import ({quickUploadStatus.currentIdx}/{quickUploadStatus.total}
                 ) : {quickUploadStatus.currentName}
               </span>
-              <span className="text-violet-300 tabular-nums shrink-0">
+              <span className="text-primary-soft tabular-nums shrink-0">
                 {quickUploadStatus.progress}%
               </span>
             </div>
@@ -450,7 +450,7 @@ export function LibraryPanel({
                   onClick={() => setSelectedTag("all")}
                   className={`px-2.5 py-1 rounded-full text-xs shrink-0 transition-all active:scale-95 ${
                     selectedTag === "all"
-                      ? "bg-violet-600 text-white"
+                      ? "bg-primary text-primary-foreground"
                       : "bg-white/5 text-muted-foreground hover:bg-white/10"
                   }`}
                 >
@@ -463,7 +463,7 @@ export function LibraryPanel({
                     onClick={() => setSelectedTag(tag)}
                     className={`px-2.5 py-1 rounded-full text-xs shrink-0 transition-all active:scale-95 ${
                       selectedTag === tag
-                        ? "bg-violet-600 text-white"
+                        ? "bg-primary text-primary-foreground"
                         : "bg-white/5 text-muted-foreground hover:bg-white/10"
                     }`}
                   >
@@ -506,8 +506,8 @@ export function LibraryPanel({
                     key={track.hash}
                     className={`group rounded-xl border bg-[#0e0e16] hover:bg-[#191927] hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-150 p-3 flex items-center gap-3 ${
                       isJustAdded
-                        ? "border-violet-500 ring-1 ring-violet-500/40"
-                        : "border-white/10 hover:border-violet-500/40"
+                        ? "border-primary ring-1 ring-primary/40"
+                        : "border-white/10 hover:border-primary/40"
                     }`}
                   >
                     <button
@@ -522,7 +522,7 @@ export function LibraryPanel({
                       className={`size-12 rounded-lg shrink-0 flex items-center justify-center border transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed active:scale-90 ${
                         isJustAdded
                           ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300 animate-pop"
-                          : "bg-violet-600/20 border-violet-500/30 text-violet-300 group-hover:bg-violet-600 group-hover:text-white"
+                          : "bg-primary/20 border-primary/30 text-primary-soft group-hover:bg-primary group-hover:text-primary-foreground"
                       }`}
                     >
                       {isJustAdded ? (
@@ -538,7 +538,7 @@ export function LibraryPanel({
                           {track.name}
                         </p>
                         {track.isSfx && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30 shrink-0">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/20 text-primary-soft border border-primary/30 shrink-0">
                             SFX
                           </span>
                         )}
@@ -682,7 +682,7 @@ export function LibraryPanel({
             {playlists.map((pl) => (
               <div
                 key={pl.id}
-                className="rounded-xl border border-white/10 bg-[#0e0e16] hover:border-violet-500/40 transition-colors p-4 flex flex-col justify-between gap-3"
+                className="rounded-xl border border-white/10 bg-[#0e0e16] hover:border-primary/40 transition-colors p-4 flex flex-col justify-between gap-3"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
@@ -765,7 +765,7 @@ export function LibraryPanel({
                 type="checkbox"
                 checked={editIsSfx}
                 onChange={(e) => setEditIsSfx(e.target.checked)}
-                className="size-4 accent-violet-500"
+                className="size-4 accent-primary"
               />
               <span>Son Soundpad (SFX)</span>
             </label>
@@ -815,7 +815,7 @@ export function LibraryPanel({
                             : [...prev, track.hash],
                         )
                       }
-                      className="size-4 accent-violet-500"
+                      className="size-4 accent-primary"
                     />
                     <span className="truncate">{track.name}</span>
                   </label>

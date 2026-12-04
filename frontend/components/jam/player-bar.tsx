@@ -11,7 +11,6 @@ import {
   SkipBack,
   SkipForward,
   SlidersHorizontal,
-  Snowflake,
 } from "lucide-react";
 import {
   AUDIO_FX_PRESETS,
@@ -36,7 +35,6 @@ const FX_LABELS: Record<AudioFxPreset, string> = {
   slowed_reverb: "Slowed + Reverb",
   bassboost: "Bass Boost Extrême",
   "8d": "8D Audio",
-  christmas: "Noël ❄️ (Chalet & Clochettes)",
 };
 
 interface PlayerBarProps {
@@ -126,7 +124,7 @@ export function PlayerBar({
         <div className="md:col-span-3 flex items-center gap-3 min-w-0">
           {currentItem ? (
             <>
-              <div className="relative size-11 rounded-lg shrink-0 bg-violet-600/20 border border-violet-500/35 text-violet-300 flex items-center justify-center">
+              <div className="relative size-11 rounded-lg shrink-0 bg-primary/20 border border-primary/35 text-primary-soft flex items-center justify-center">
                 <Disc3
                   className={`size-5 ${!playback.pause ? "animate-spin [animation-duration:4s]" : ""}`}
                 />
@@ -189,7 +187,7 @@ export function PlayerBar({
                     : "Pause"
                   : "Permission PLAYBACK_CONTROL requise"
               }
-              className="size-10 rounded-full bg-violet-600 text-white hover:bg-violet-500 hover:scale-105 active:scale-90 transition-all shadow-lg shadow-violet-600/25"
+              className="size-10 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 active:scale-90 transition-all shadow-lg shadow-primary/25"
             >
               {playback.pause ? (
                 <Play className="size-5 fill-current ml-0.5" />
@@ -217,7 +215,7 @@ export function PlayerBar({
               disabled={!canControl}
               onClick={cycleRepeat}
               title={`Répétition : ${playback.repeatMode}`}
-              className={`size-8 active:scale-90 transition-transform ${playback.repeatMode !== "off" ? "text-violet-400" : "text-muted-foreground"}`}
+              className={`size-8 active:scale-90 transition-transform ${playback.repeatMode !== "off" ? "text-primary-soft" : "text-muted-foreground"}`}
             >
               {playback.repeatMode === "track" ? (
                 <Repeat1 className="size-4" />
@@ -261,17 +259,9 @@ export function PlayerBar({
                 size="sm"
                 variant={playback.activeFx !== "none" ? "default" : "outline"}
                 disabled={!canControl}
-                className={`h-8 gap-1.5 text-xs active:scale-95 transition-transform ${
-                  playback.activeFx === "christmas"
-                    ? "border-sky-400/50 bg-violet-600 text-white"
-                    : "border-white/15"
-                }`}
+                className="h-8 gap-1.5 text-xs border-white/15 active:scale-95 transition-transform"
               >
-                {playback.activeFx === "christmas" ? (
-                  <Snowflake className="size-3.5 text-sky-200" />
-                ) : (
-                  <SlidersHorizontal className="size-3.5" />
-                )}
+                <SlidersHorizontal className="size-3.5" />
                 <span>
                   {playback.activeFx === "none"
                     ? "Effets Audio"
@@ -286,23 +276,11 @@ export function PlayerBar({
                   onClick={() => onSetAudioFx(preset)}
                   className={
                     playback.activeFx === preset
-                      ? "bg-violet-600/25 text-violet-200 font-medium"
+                      ? "bg-primary/25 text-primary-soft font-medium"
                       : ""
                   }
                 >
-                  <span className="flex items-center justify-between gap-2 w-full">
-                    <span className="flex items-center gap-1.5">
-                      {preset === "christmas" && (
-                        <Snowflake className="size-3.5 text-sky-300" />
-                      )}
-                      {FX_LABELS[preset]}
-                    </span>
-                    {preset === "christmas" && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                        Event
-                      </span>
-                    )}
-                  </span>
+                  {FX_LABELS[preset]}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>

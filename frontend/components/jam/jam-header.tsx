@@ -36,6 +36,7 @@ interface JamHeaderProps {
   blindTestActive: boolean;
   christmasEnabled: boolean;
   onToggleChristmas: () => void;
+  onTriggerSleigh: () => void;
   onSelectChannel: (channelId: string) => void;
   onOpenBlindTest: () => void;
   onOpenSoundpad: () => void;
@@ -55,6 +56,7 @@ export function JamHeader({
   blindTestActive,
   christmasEnabled,
   onToggleChristmas,
+  onTriggerSleigh,
   onSelectChannel,
   onOpenBlindTest,
   onOpenSoundpad,
@@ -95,9 +97,14 @@ export function JamHeader({
               Discord Jam
             </span>
             {christmasEnabled && (
-              <span className="hidden sm:inline-flex text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+              <button
+                type="button"
+                onClick={onTriggerSleigh}
+                title="Faire passer le traîneau du Père Noël !"
+                className="hidden sm:inline-flex text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 active:scale-95 transition-all cursor-pointer"
+              >
                 Noël ❄️
-              </span>
+              </button>
             )}
           </div>
 
@@ -108,7 +115,7 @@ export function JamHeader({
           >
             <SelectTrigger className="w-48 sm:w-60 h-9 bg-[#181825] border-white/15 text-xs sm:text-sm">
               <div className="flex items-center gap-2 truncate">
-                <Volume2 className="size-3.5 text-violet-400 shrink-0" />
+                <Volume2 className="size-3.5 text-primary-soft shrink-0" />
                 <SelectValue placeholder="Choisir un salon vocal" />
               </div>
             </SelectTrigger>
@@ -118,7 +125,7 @@ export function JamHeader({
                   <span className="flex items-center justify-between gap-2 w-full">
                     <span>{ch.name}</span>
                     {typeof ch.userCount === "number" && ch.userCount > 0 && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/20 text-primary-soft">
                         {ch.userCount}
                       </span>
                     )}
@@ -148,7 +155,7 @@ export function JamHeader({
                   className={
                     l.inVoiceChannel
                       ? "ring-2 ring-emerald-400"
-                      : "ring-2 ring-violet-400/60"
+                      : "ring-2 ring-primary/60"
                   }
                 />
               </div>
@@ -191,7 +198,7 @@ export function JamHeader({
             onClick={onOpenSoundpad}
             className="h-8 gap-1.5 text-xs border-white/15 active:scale-95 transition-transform"
           >
-            <Zap className="size-3.5 text-violet-400" />
+            <Zap className="size-3.5 text-primary-soft" />
             <span className="hidden sm:inline">Soundpad</span>
           </Button>
 
@@ -212,7 +219,7 @@ export function JamHeader({
               size="sm"
               variant="outline"
               onClick={onOpenPermissions}
-              className="h-8 gap-1.5 text-xs border-violet-500/40 text-violet-200 hover:bg-violet-600/20 active:scale-95 transition-transform"
+              className="h-8 gap-1.5 text-xs border-primary/40 text-primary-soft hover:bg-primary/20 active:scale-95 transition-transform"
             >
               <Shield className="size-3.5" />
               <span className="hidden md:inline">Rôles</span>
