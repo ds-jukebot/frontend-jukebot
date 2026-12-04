@@ -12,8 +12,10 @@
   resolved "https://npm.pkg.github.com/download/@ds-jukebot/types/1.0.1/f489561b3c2134d5aaad412c87d3b68e04dd897d#f489561b3c2134d5aaad412c87d3b68e04dd897d"
   integrity sha512-1z7mYbgL8jnjWrTQoi1i1Kd9NcY8xoVxN7U8lkV62c1668adjeuJyOxbVNeyixUiz4J4XJp8JOyYZx5DVnOpXQ==
 
-"@ds-jukebot/ui@file:../packages/ui":
+"@ds-jukebot/ui@^1.0.0":
   version "1.0.0"
+  resolved "https://npm.pkg.github.com/download/@ds-jukebot/ui/1.0.0/df427397b9aa1377f3d255cfe249d5a4fe04c983#df427397b9aa1377f3d255cfe249d5a4fe04c983"
+  integrity sha512-iYwWO3LeuH+TSH01pmCwYUWnvlu2WsAXmmz5rKPF5mp0scqy+J5pUS2bWvp1OrpT9DYw6awFWGckAsYA05aDVA==
   dependencies:
     class-variance-authority "^0.7.1"
     clsx "^2.1.1"
