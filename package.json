@@ -12,7 +12,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@ds-jukebot/types": "file:../packages/types",
+    "@ds-jukebot/types": "^1.0.2",
     "@ds-jukebot/ui": "^1.0.0",
     "@radix-ui/react-context-menu": "^2.2.16",
     "@radix-ui/react-dialog": "^1.1.15",
