@@ -1,36 +1,37 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ServerList,
-  TopBar,
-  type DiscordUser,
-  type Guild,
-} from "@ds-jukebot/ui";
-
-const INITIAL_GUILDS: Guild[] = [
-  {
-    id: "1",
-    name: "Serveur de test",
-    role: "admin",
-    iconUrl: "/jukebot-logo.png",
-    botPresent: true,
-  },
-];
+import { ServerList, TopBar, type Guild } from "@ds-jukebot/ui";
+import { AuthGuard } from "@/components/auth/auth-guard";
+import { useLogout } from "@/hooks/use-logout";
 
 export function ServersPageView() {
   const router = useRouter();
-  const [guilds] = useState<Guild[]>(INITIAL_GUILDS);
-  const user: DiscordUser = { username: "Discord" };
+  const handleDisconnect = useLogout();
+
+  const handleInviteBot = (guild: Guild, botClientId: string | null) => {
+    if (!botClientId) return;
+    const url = new URL("https://discord.com/oauth2/authorize");
+    url.searchParams.set("client_id", botClientId);
+    url.searchParams.set("permissions", "3147776");
+    url.searchParams.set("scope", "bot applications.commands");
+    url.searchParams.set("guild_id", guild.id);
+    url.searchParams.set("disable_guild_select", "true");
+    window.open(url.toString(), "_blank", "noopener,noreferrer");
+  };
 
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col">
-      <TopBar user={user} />
-      <ServerList
-        guilds={guilds}
-        onOpenGuild={(guild) => router.push(`/${guild.id}`)}
-      />
-    </div>
+    <AuthGuard>
+      {({ user, guilds, botClientId }) => (
+        <div className="bg-background text-foreground flex min-h-screen flex-col">
+          <TopBar user={user} onDisconnect={handleDisconnect} />
+          <ServerList
+            guilds={guilds}
+            onOpenGuild={(guild) => router.push(`/dashboard?guild=${guild.id}`)}
+            onInviteBot={(guild) => handleInviteBot(guild, botClientId)}
+          />
+        </div>
+      )}
+    </AuthGuard>
   );
 }

@@ -1,4 +1,7 @@
-import GuildDashboard from "@/components/guild-dashboard";
+"use client";
+
+import { use } from "react";
+import { ProtectedGuildDashboard } from "@/components/protected-guild-dashboard";
 
 type Props = {
   params: Promise<{
@@ -6,7 +9,7 @@ type Props = {
   }>;
 };
 
-export default async function Page({ params }: Props) {
-  const { guild_id } = await params;
-  return <GuildDashboard guildId={guild_id} />;
+export default function Page({ params }: Props) {
+  const { guild_id } = use(params);
+  return <ProtectedGuildDashboard guildId={guild_id} />;
 }
