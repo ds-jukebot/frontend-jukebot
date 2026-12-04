@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@ds-jukebot/types": "^1.0.1",
+    "@ds-jukebot/ui": "file:../packages/ui",
     "@radix-ui/react-context-menu": "^2.2.16",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
