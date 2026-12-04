@@ -28,12 +28,6 @@ const GUILDS_CACHE_TTL_MS = 60_000;
 let botGuildIdsCache: { ids: Set<string>; cachedAt: number } | null = null;
 
 export async function fetchBotGuildIds(): Promise<Set<string> | null> {
-  const botToken = process.env.DISCORD_BOT_TOKEN || process.env.DISCORD_TOKEN;
-  if (!botToken) {
-    console.warn("DISCORD_BOT_TOKEN is not set; cannot check bot guilds.");
-    return null;
-  }
-
   if (
     botGuildIdsCache &&
     Date.now() - botGuildIdsCache.cachedAt < GUILDS_CACHE_TTL_MS
@@ -41,24 +35,40 @@ export async function fetchBotGuildIds(): Promise<Set<string> | null> {
     return botGuildIdsCache.ids;
   }
 
+  const backendApiUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (backendApiUrl) {
+    try {
+      const res = await fetch(`${backendApiUrl}/guilds/bot_guilds`, {
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const guildIds = (await res.json()) as string[];
+        const ids = new Set(guildIds);
+        botGuildIdsCache = { ids, cachedAt: Date.now() };
+        return ids;
+      }
+    } catch {
+      // Fallback to DISCORD_BOT_TOKEN below if backend is offline
+    }
+  }
+
+  const botToken = process.env.DISCORD_BOT_TOKEN || process.env.DISCORD_TOKEN;
+  if (!botToken) {
+    return null;
+  }
+
   try {
     const res = await fetch("https://discord.com/api/users/@me/guilds", {
       headers: { Authorization: `Bot ${botToken}` },
     });
     if (!res.ok) {
-      console.error(
-        "Failed to fetch bot guilds from Discord:",
-        res.status,
-        await res.text(),
-      );
       return null;
     }
     const guilds = (await res.json()) as { id: string }[];
     const ids = new Set(guilds.map((g) => g.id));
     botGuildIdsCache = { ids, cachedAt: Date.now() };
     return ids;
-  } catch (err) {
-    console.error("Error fetching bot guilds:", err);
+  } catch {
     return null;
   }
 }

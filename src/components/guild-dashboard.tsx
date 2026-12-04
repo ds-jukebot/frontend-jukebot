@@ -1,14 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { RefreshCw, WifiOff } from "lucide-react";
 import { toast } from "sonner";
 import axios, { HttpStatusCode } from "axios";
 import type {
   Channel,
   Music,
-  PauseStateUpdatedWSMessage,
   NextAudioWSMessage,
+  PauseStateUpdatedWSMessage,
+  Playlist as ApiPlaylist,
+  PlayMusicWSMessage,
+  RemoveFromQueueWSMessage,
+  SendReactionWSMessage,
+  SetAudioEffectWSMessage,
   UpdateVCClientMessage,
   WSErrorPayload,
 } from "@ds-jukebot/types";
@@ -58,7 +63,6 @@ const REACTION_EMOJIS = ["🔥", "❤️", "🎵", "👏", "😂", "⚡"];
 
 const DEFAULT_ROLES: DiscordRole[] = [
   { id: "everyone", name: "@everyone", color: "#9ca3af", isEveryone: true },
-  { id: "role-dj", name: "DJ", color: "#a855f7" },
 ];
 
 const DEFAULT_SETTINGS: BotGuildSettings = {
@@ -71,13 +75,6 @@ const DEFAULT_SETTINGS: BotGuildSettings = {
       canUploadMusic: false,
       canManagePlaylists: false,
       canUseAudioEffects: false,
-    },
-    "role-dj": {
-      canControlPlayback: true,
-      canManageQueue: true,
-      canUploadMusic: true,
-      canManagePlaylists: true,
-      canUseAudioEffects: true,
     },
   },
 };
@@ -112,7 +109,7 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
   const [channels, setChannels] = useState<Channel[]>([]);
   const [selectedChannelId, setSelectedChannelId] = useState<string>("");
 
-  const [playlists, setPlaylists] = useState<Playlist[]>([]);
+  const [rawPlaylists, setRawPlaylists] = useState<ApiPlaylist[]>([]);
   const [selectedPlaylistId, setSelectedPlaylistId] =
     useState<string>(ALL_MUSICS_ID);
   const [effectId, setEffectId] = useState<AudioEffectId>("none");
@@ -125,6 +122,7 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
   const [renamingTrack, setRenamingTrack] = useState<Track | null>(null);
   const [movingTrack, setMovingTrack] = useState<Track | null>(null);
   const [botSettingsOpen, setBotSettingsOpen] = useState(false);
+  const [guildRoles, setGuildRoles] = useState<DiscordRole[]>(DEFAULT_ROLES);
   const [botSettings, setBotSettings] =
     useState<BotGuildSettings>(DEFAULT_SETTINGS);
 
@@ -205,11 +203,22 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
         }
       })
       .catch(() => {});
+    ApiService.getPlaylists(guildId)
+      .then((res) => setRawPlaylists(res.data))
+      .catch(() => {});
+    ApiService.getGuildRoles(guildId)
+      .then((res) => setGuildRoles(res.data))
+      .catch(() => {});
+    ApiService.getGuildSettings(guildId)
+      .then((res) => setBotSettings(res.data))
+      .catch(() => {});
 
     const onMusicAdded = (music: Music) =>
       setMusics((prev) => [...prev, music]);
     const onMusicRemoved = (music: Music) =>
       setMusics((prev) => prev.filter((m) => m.hash !== music.hash));
+    const onMusicUpdated = (music: Music) =>
+      setMusics((prev) => prev.map((m) => (m.hash === music.hash ? music : m)));
     const onQueueUpdated = (curMusic: Music | undefined, curQueue: Music[]) => {
       setQueue(curQueue);
       setCurrentMusic(curMusic);
@@ -217,21 +226,64 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
     const onPauseStateUpdated = (pause: boolean) => setPauseState(pause);
     const onUpdateVC = (channelId?: string | null) =>
       setSelectedChannelId(channelId ?? "");
+    const onAudioEffectUpdated = (effect: AudioEffectId) => setEffectId(effect);
+    const onPlaylistsUpdated = (updated: ApiPlaylist[]) =>
+      setRawPlaylists(updated);
+    const onReactionReceived = (payload: { emoji: string; author: string }) => {
+      const id = `${Date.now()}-${Math.random()}`;
+      setReactions((prev) => [
+        ...prev,
+        {
+          id,
+          emoji: payload.emoji,
+          author: payload.author,
+          leftPercent: 15 + Math.random() * 70,
+        },
+      ]);
+      setTimeout(() => {
+        setReactions((prev) => prev.filter((r) => r.id !== id));
+      }, 2200);
+    };
 
     WSService.wsEvents.on("music_added", onMusicAdded);
     WSService.wsEvents.on("music_removed", onMusicRemoved);
+    WSService.wsEvents.on("music_updated", onMusicUpdated);
     WSService.wsEvents.on("queue_updated", onQueueUpdated);
     WSService.wsEvents.on("pause_state_updated", onPauseStateUpdated);
     WSService.wsEvents.on("update_vc", onUpdateVC);
+    WSService.wsEvents.on("audio_effect_updated", onAudioEffectUpdated);
+    WSService.wsEvents.on("playlists_updated", onPlaylistsUpdated);
+    WSService.wsEvents.on("reaction_received", onReactionReceived);
 
     return () => {
       WSService.wsEvents.off("music_added", onMusicAdded);
       WSService.wsEvents.off("music_removed", onMusicRemoved);
+      WSService.wsEvents.off("music_updated", onMusicUpdated);
       WSService.wsEvents.off("queue_updated", onQueueUpdated);
       WSService.wsEvents.off("pause_state_updated", onPauseStateUpdated);
       WSService.wsEvents.off("update_vc", onUpdateVC);
+      WSService.wsEvents.off("audio_effect_updated", onAudioEffectUpdated);
+      WSService.wsEvents.off("playlists_updated", onPlaylistsUpdated);
+      WSService.wsEvents.off("reaction_received", onReactionReceived);
     };
   }, [guildId, ws]);
+
+  const allTracks = useMemo(() => musics.map(musicToTrack), [musics]);
+  const tracksById = useMemo(
+    () => new Map(allTracks.map((t) => [t.id, t])),
+    [allTracks],
+  );
+  const playlists: Playlist[] = useMemo(
+    () =>
+      rawPlaylists.map((p) => ({
+        id: p.id,
+        name: p.name,
+        tracks: p.trackHashes
+          .map((h) => tracksById.get(h))
+          .filter((t): t is Track => Boolean(t)),
+      })),
+    [rawPlaylists, tracksById],
+  );
 
   const reconnectNow = () => {
     if (reconnectTimerRef.current) {
@@ -284,7 +336,6 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
     );
   }
 
-  const allTracks = musics.map(musicToTrack);
   const activePlaylist = playlists.find((p) => p.id === selectedPlaylistId);
   const displayedTitle =
     selectedPlaylistId === ALL_MUSICS_ID
@@ -317,12 +368,45 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
     toast.message("File d'attente vidée");
   };
 
+  const handleRemoveFromQueue = (index: number) => {
+    const msg: RemoveFromQueueWSMessage = {
+      type: "remove_from_queue",
+      payload: { index },
+    };
+    ws.send(JSON.stringify(msg));
+  };
+
+  const handlePlayNow = (track: Track) => {
+    const msg: PlayMusicWSMessage = {
+      type: "play_music",
+      payload: { hash: track.id },
+    };
+    ws.send(JSON.stringify(msg));
+  };
+
   const handleSelectChannel = (channelId: string) => {
     selectedChannelByUserRef.current = true;
     setSelectedChannelId(channelId);
     const msg: UpdateVCClientMessage = {
       type: "update_vc",
       payload: { channelId },
+    };
+    ws.send(JSON.stringify(msg));
+  };
+
+  const handleSelectEffect = (effect: AudioEffectId) => {
+    setEffectId(effect);
+    const msg: SetAudioEffectWSMessage = {
+      type: "set_audio_effect",
+      payload: { effect },
+    };
+    ws.send(JSON.stringify(msg));
+  };
+
+  const handleSendReaction = (emoji: string) => {
+    const msg: SendReactionWSMessage = {
+      type: "send_reaction",
+      payload: { emoji, author: currentUser.username },
     };
     ws.send(JSON.stringify(msg));
   };
@@ -334,12 +418,10 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
 
   const handleDeleteTrack = async (track: Track) => {
     if (selectedPlaylistId !== ALL_MUSICS_ID) {
-      setPlaylists((prev) =>
-        prev.map((p) =>
-          p.id === selectedPlaylistId
-            ? { ...p, tracks: p.tracks.filter((t) => t.id !== track.id) }
-            : p,
-        ),
+      await ApiService.removeTrackFromPlaylist(
+        guildId,
+        selectedPlaylistId,
+        track.id,
       );
       return;
     }
@@ -380,6 +462,8 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
           data.fileName,
           data.file.type,
           arrayBuffer,
+          data.title,
+          data.artist,
         );
         toast.success("Upload réussi", {
           description: `${data.title} a été ajouté.`,
@@ -401,22 +485,6 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
     reader.readAsArrayBuffer(data.file);
   };
 
-  const handleSendReaction = (emoji: string) => {
-    const id = `${Date.now()}-${Math.random()}`;
-    setReactions((prev) => [
-      ...prev,
-      {
-        id,
-        emoji,
-        author: currentUser.username,
-        leftPercent: 15 + Math.random() * 70,
-      },
-    ]);
-    setTimeout(() => {
-      setReactions((prev) => prev.filter((r) => r.id !== id));
-    }, 2200);
-  };
-
   return (
     <div className="bg-background text-foreground flex h-screen flex-col overflow-hidden">
       <TopBar
@@ -431,17 +499,17 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
           playlists={playlists}
           selectedPlaylistId={selectedPlaylistId}
           onSelectPlaylist={setSelectedPlaylistId}
-          onCreatePlaylist={() => {
-            const id = `pl-${Date.now()}`;
-            setPlaylists((prev) => [
-              ...prev,
-              { id, name: `Nouvelle playlist ${prev.length + 1}`, tracks: [] },
-            ]);
-            setSelectedPlaylistId(id);
+          onCreatePlaylist={async () => {
+            const res = await ApiService.createPlaylist(
+              guildId,
+              `Nouvelle playlist ${playlists.length + 1}`,
+            );
+            const created = res.data[res.data.length - 1];
+            if (created) setSelectedPlaylistId(created.id);
           }}
           onRenamePlaylist={setRenamingPlaylist}
-          onDeletePlaylist={(pl) => {
-            setPlaylists((prev) => prev.filter((p) => p.id !== pl.id));
+          onDeletePlaylist={async (pl) => {
+            await ApiService.deletePlaylist(guildId, pl.id);
             if (selectedPlaylistId === pl.id) {
               setSelectedPlaylistId(ALL_MUSICS_ID);
             }
@@ -452,7 +520,7 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
           title={displayedTitle}
           tracks={displayedTracks}
           currentTrackId={currentTrack?.id}
-          onPlayTrack={handleAddToQueue}
+          onPlayTrack={handlePlayNow}
           onAddToQueue={handleAddToQueue}
           onRenameTrack={setRenamingTrack}
           onMoveTrack={setMovingTrack}
@@ -464,6 +532,7 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
           currentTrack={currentTrack}
           isPlaying={!pauseState}
           queue={queueTracks}
+          onRemoveFromQueue={handleRemoveFromQueue}
           onClearQueue={handleClearQueue}
         />
       </div>
@@ -481,7 +550,7 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
         onTogglePlay={handleTogglePlay}
         onNext={handleNext}
         onSelectChannel={handleSelectChannel}
-        onSelectEffect={setEffectId}
+        onSelectEffect={handleSelectEffect}
         onSendReaction={handleSendReaction}
       />
 
@@ -496,12 +565,12 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
         title="Renommer la playlist"
         initialValue={renamingPlaylist?.name ?? ""}
         onClose={() => setRenamingPlaylist(null)}
-        onConfirm={(newName) => {
+        onConfirm={async (newName) => {
           if (!renamingPlaylist) return;
-          setPlaylists((prev) =>
-            prev.map((p) =>
-              p.id === renamingPlaylist.id ? { ...p, name: newName } : p,
-            ),
+          await ApiService.renamePlaylist(
+            guildId,
+            renamingPlaylist.id,
+            newName,
           );
         }}
       />
@@ -511,13 +580,9 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
         title="Renommer la musique"
         initialValue={renamingTrack?.title ?? ""}
         onClose={() => setRenamingTrack(null)}
-        onConfirm={(newTitle) => {
+        onConfirm={async (newTitle) => {
           if (!renamingTrack) return;
-          setMusics((prev) =>
-            prev.map((m) =>
-              m.hash === renamingTrack.id ? { ...m, name: newTitle } : m,
-            ),
-          );
+          await ApiService.renameMusic(guildId, renamingTrack.id, newTitle);
         }}
       />
 
@@ -527,18 +592,13 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
         playlists={playlists}
         currentPlaylistId={selectedPlaylistId}
         onClose={() => setMovingTrack(null)}
-        onSelectPlaylist={(targetId) => {
+        onSelectPlaylist={async (targetId) => {
           if (!movingTrack) return;
-          setPlaylists((prev) =>
-            prev.map((p) => {
-              if (p.id === targetId) {
-                const exists = p.tracks.some((t) => t.id === movingTrack.id);
-                return exists
-                  ? p
-                  : { ...p, tracks: [...p.tracks, movingTrack] };
-              }
-              return p;
-            }),
+          await ApiService.moveTrackBetweenPlaylists(
+            guildId,
+            selectedPlaylistId === ALL_MUSICS_ID ? null : selectedPlaylistId,
+            targetId,
+            movingTrack.id,
           );
         }}
       />
@@ -546,10 +606,14 @@ export default function GuildDashboard({ guildId, user, guild }: Props) {
       <BotSettingsModal
         open={botSettingsOpen}
         guildName={currentGuild.name}
-        discordRoles={DEFAULT_ROLES}
+        discordRoles={guildRoles}
         settings={botSettings}
         onClose={() => setBotSettingsOpen(false)}
-        onSave={setBotSettings}
+        onSave={async (updated) => {
+          const res = await ApiService.updateGuildSettings(guildId, updated);
+          setBotSettings(res.data);
+          toast.success("Paramètres enregistrés");
+        }}
       />
     </div>
   );
