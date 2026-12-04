@@ -35,7 +35,11 @@ export async function fetchBotGuildIds(): Promise<Set<string> | null> {
     return botGuildIdsCache.ids;
   }
 
-  const backendApiUrl = process.env.NEXT_PUBLIC_API_URL;
+  const rawApiUrl =
+    process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL;
+  const backendApiUrl = rawApiUrl
+    ? `${rawApiUrl.replace(/\/api\/v1\/?$/, "").replace(/\/$/, "")}/api/v1`
+    : undefined;
   if (backendApiUrl) {
     try {
       const res = await fetch(`${backendApiUrl}/guilds/bot_guilds`, {
