@@ -8,8 +8,10 @@ import type {
 } from "@ds-jukebot/types";
 import axios from "axios";
 
-const apiUrl = () => getEnvVar("NEXT_PUBLIC_API_URL");
-const baseApiUrl = () => apiUrl().replace(/\/api\/v1\/?$/, "") + "/api/v1";
+const apiUrl = () =>
+  getEnvVar("NEXT_PUBLIC_API_URL")
+    .replace(/\/api\/v1\/?$/, "")
+    .replace(/\/$/, "") + "/api/v1";
 
 export default class ApiService {
   // Channels
@@ -35,6 +37,14 @@ export default class ApiService {
     );
   }
 
+  static async playTracks(guildId: string, hashes: string[]) {
+    return await axios.post<{
+      ok: boolean;
+      current_music?: Music;
+      queue: Music[];
+    }>(`${apiUrl()}/guilds/play_tracks/${guildId}`, { hashes });
+  }
+
   static async getMusics(guildId: string) {
     return await axios.get<Music[]>(
       `${apiUrl()}/guilds/get_musics/${guildId}`,
@@ -47,6 +57,7 @@ export default class ApiService {
       ok: boolean;
       current_music?: Music;
       queue: Music[];
+      elapsed_seconds?: number;
     }>(`${apiUrl()}/guilds/get_queue/${guildId}`, {
       headers: { "Content-Type": "application/json" },
     });
@@ -65,6 +76,7 @@ export default class ApiService {
     rawData: unknown,
     title?: string,
     author?: string,
+    onProgress?: (percent: number) => void,
   ) {
     return await axios.post<Music>(
       `${apiUrl()}/library/file/${guildId}`,
@@ -75,6 +87,10 @@ export default class ApiService {
           "X-File-Name": encodeURI(fileName),
           ...(title ? { "X-File-Title": encodeURI(title) } : {}),
           ...(author ? { "X-File-Author": encodeURI(author) } : {}),
+        },
+        onUploadProgress: (event) => {
+          if (!onProgress || !event.total) return;
+          onProgress(Math.round((event.loaded * 100) / event.total));
         },
       },
     );
@@ -87,6 +103,12 @@ export default class ApiService {
     );
   }
 
+  static async reorderMusics(guildId: string, hashes: string[]) {
+    return await axios.put<Music[]>(`${apiUrl()}/library/reorder/${guildId}`, {
+      hashes,
+    });
+  }
+
   static async deleteMusic(guildId: string, musicHash: string) {
     return await axios.delete(
       `${apiUrl()}/library/delete_music/${guildId}/${musicHash}`,
@@ -95,14 +117,13 @@ export default class ApiService {
 
   // Playlists
   static async getPlaylists(guildId: string) {
-    return await axios.get<Playlist[]>(`${baseApiUrl()}/playlists/${guildId}`);
+    return await axios.get<Playlist[]>(`${apiUrl()}/playlists/${guildId}`);
   }
 
   static async createPlaylist(guildId: string, name: string) {
-    return await axios.post<Playlist[]>(
-      `${baseApiUrl()}/playlists/${guildId}`,
-      { name },
-    );
+    return await axios.post<Playlist[]>(`${apiUrl()}/playlists/${guildId}`, {
+      name,
+    });
   }
 
   static async renamePlaylist(
@@ -111,14 +132,14 @@ export default class ApiService {
     name: string,
   ) {
     return await axios.patch<Playlist[]>(
-      `${baseApiUrl()}/playlists/${guildId}/${playlistId}`,
+      `${apiUrl()}/playlists/${guildId}/${playlistId}`,
       { name },
     );
   }
 
   static async deletePlaylist(guildId: string, playlistId: string) {
     return await axios.delete<Playlist[]>(
-      `${baseApiUrl()}/playlists/${guildId}/${playlistId}`,
+      `${apiUrl()}/playlists/${guildId}/${playlistId}`,
     );
   }
 
@@ -128,7 +149,7 @@ export default class ApiService {
     musicHash: string,
   ) {
     return await axios.delete<Playlist[]>(
-      `${baseApiUrl()}/playlists/${guildId}/${playlistId}/tracks/${musicHash}`,
+      `${apiUrl()}/playlists/${guildId}/${playlistId}/tracks/${musicHash}`,
     );
   }
 
@@ -139,8 +160,19 @@ export default class ApiService {
     musicHash: string,
   ) {
     return await axios.post<Playlist[]>(
-      `${baseApiUrl()}/playlists/${guildId}/move`,
+      `${apiUrl()}/playlists/${guildId}/move`,
       { fromPlaylistId, toPlaylistId, musicHash },
+    );
+  }
+
+  static async reorderPlaylistTracks(
+    guildId: string,
+    playlistId: string,
+    trackHashes: string[],
+  ) {
+    return await axios.put<Playlist[]>(
+      `${apiUrl()}/playlists/${guildId}/${playlistId}/reorder`,
+      { trackHashes },
     );
   }
 
