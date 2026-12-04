@@ -1,16 +1,11 @@
-# Back&Frontend
-/*/node_modules
+# Node
+node_modules/
 
-# Frontend
-/frontend/.next/
-/frontend/out/
-/frontend/build
-
-# Backend
-/backend/data/
-/backend/dist/
-/data/
+# Next
+.next/
+out/
+build/
+*.tsbuildinfo
 
 # Files
 .env
-node_modules
