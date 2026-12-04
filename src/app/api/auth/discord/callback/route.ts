@@ -30,9 +30,7 @@ export async function GET(req: NextRequest) {
   const savedState = req.cookies.get(OAUTH_STATE_COOKIE_NAME)?.value;
 
   if (!code || !state || !savedState || state !== savedState) {
-    return NextResponse.redirect(
-      new URL("/login?error=invalid_state", origin),
-    );
+    return NextResponse.redirect(new URL("/login?error=invalid_state", origin));
   }
 
   const clientId = process.env.DISCORD_CLIENT_ID;
