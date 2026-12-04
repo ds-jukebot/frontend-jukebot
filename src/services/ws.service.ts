@@ -36,18 +36,13 @@ export default class WSService {
             "playlists_updated",
             data.payload.playlists,
           );
-        case "audio_effect_updated":
+        case "playback_progress":
           return this.wsEvents.emit(
-            "audio_effect_updated",
-            data.payload.effect,
+            "playback_progress",
+            data.payload.elapsed_seconds,
           );
-        case "reaction_received":
-          return this.wsEvents.emit("reaction_received", data.payload);
-        case "playlists_updated":
-          return this.wsEvents.emit(
-            "playlists_updated",
-            data.payload.playlists,
-          );
+        case "musics_reordered":
+          return this.wsEvents.emit("musics_reordered", data.payload.musics);
         case "error":
           return this.wsEvents.emit("ws_error", data.payload);
       }
