@@ -11,6 +11,7 @@ import {
   SkipBack,
   SkipForward,
   SlidersHorizontal,
+  Snowflake,
 } from "lucide-react";
 import {
   AUDIO_FX_PRESETS,
@@ -19,6 +20,7 @@ import {
   RepeatMode,
 } from "@jukebot/types";
 import { formatDurationMs } from "@/lib/discord";
+import { SantaHatIcon } from "@/components/seasonal/christmas-decor";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import {
@@ -34,6 +36,7 @@ const FX_LABELS: Record<AudioFxPreset, string> = {
   slowed_reverb: "Slowed + Reverb",
   bassboost: "Bass Boost Extrême",
   "8d": "8D Audio",
+  christmas: "Noël ❄️ (Chalet & Clochettes)",
 };
 
 interface PlayerBarProps {
@@ -41,6 +44,7 @@ interface PlayerBarProps {
   canControl: boolean;
   canOrganize: boolean;
   hasQueue: boolean;
+  christmasEnabled: boolean;
   onTogglePause: () => void;
   onPrevious: () => void;
   onNext: () => void;
@@ -55,6 +59,7 @@ export function PlayerBar({
   canControl,
   canOrganize,
   hasQueue,
+  christmasEnabled,
   onTogglePause,
   onPrevious,
   onNext,
@@ -121,10 +126,13 @@ export function PlayerBar({
         <div className="md:col-span-3 flex items-center gap-3 min-w-0">
           {currentItem ? (
             <>
-              <div className="size-11 rounded-lg shrink-0 bg-violet-600/20 border border-violet-500/35 text-violet-300 flex items-center justify-center">
+              <div className="relative size-11 rounded-lg shrink-0 bg-violet-600/20 border border-violet-500/35 text-violet-300 flex items-center justify-center">
                 <Disc3
                   className={`size-5 ${!playback.pause ? "animate-spin [animation-duration:4s]" : ""}`}
                 />
+                {christmasEnabled && (
+                  <SantaHatIcon className="absolute -top-2.5 -right-2 w-6 h-4 pointer-events-none" />
+                )}
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-semibold truncate">
@@ -253,9 +261,17 @@ export function PlayerBar({
                 size="sm"
                 variant={playback.activeFx !== "none" ? "default" : "outline"}
                 disabled={!canControl}
-                className="h-8 gap-1.5 text-xs border-white/15 active:scale-95 transition-transform"
+                className={`h-8 gap-1.5 text-xs active:scale-95 transition-transform ${
+                  playback.activeFx === "christmas"
+                    ? "border-sky-400/50 bg-violet-600 text-white"
+                    : "border-white/15"
+                }`}
               >
-                <SlidersHorizontal className="size-3.5" />
+                {playback.activeFx === "christmas" ? (
+                  <Snowflake className="size-3.5 text-sky-200" />
+                ) : (
+                  <SlidersHorizontal className="size-3.5" />
+                )}
                 <span>
                   {playback.activeFx === "none"
                     ? "Effets Audio"
@@ -274,7 +290,19 @@ export function PlayerBar({
                       : ""
                   }
                 >
-                  {FX_LABELS[preset]}
+                  <span className="flex items-center justify-between gap-2 w-full">
+                    <span className="flex items-center gap-1.5">
+                      {preset === "christmas" && (
+                        <Snowflake className="size-3.5 text-sky-300" />
+                      )}
+                      {FX_LABELS[preset]}
+                    </span>
+                    {preset === "christmas" && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                        Event
+                      </span>
+                    )}
+                  </span>
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>

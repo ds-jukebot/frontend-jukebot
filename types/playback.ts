@@ -9,7 +9,8 @@ export type AudioFxPreset =
   | "nightcore"
   | "slowed_reverb"
   | "bassboost"
-  | "8d";
+  | "8d"
+  | "christmas";
 
 /**
  * All available real-time FFmpeg audio FX presets.
@@ -20,6 +21,7 @@ export const AUDIO_FX_PRESETS: readonly AudioFxPreset[] = [
   "slowed_reverb",
   "bassboost",
   "8d",
+  "christmas",
 ] as const;
 
 /**

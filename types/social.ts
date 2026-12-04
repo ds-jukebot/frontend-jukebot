@@ -4,7 +4,7 @@ import type { Music } from "./library";
 /**
  * Supported live floating reactions in a Jam session.
  */
-export type ReactionEmoji = "🔥" | "🕺" | "💀" | "❤️" | "🍅";
+export type ReactionEmoji = "🔥" | "🕺" | "💀" | "❤️" | "🍅" | "❄️" | "🎄";
 
 /**
  * All supported live reaction emojis.
@@ -15,6 +15,8 @@ export const REACTION_EMOJIS: readonly ReactionEmoji[] = [
   "💀",
   "❤️",
   "🍅",
+  "❄️",
+  "🎄",
 ] as const;
 
 /**

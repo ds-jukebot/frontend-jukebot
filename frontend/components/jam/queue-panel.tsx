@@ -36,6 +36,7 @@ import {
 } from "@jukebot/types";
 import { formatDurationSeconds, getDisplayName } from "@/lib/discord";
 import { DiscordAvatar } from "@/components/ui/discord-avatar";
+import { SantaHatIcon } from "@/components/seasonal/christmas-decor";
 import { Button } from "@/components/ui/button";
 
 interface SortableQueueRowProps {
@@ -134,6 +135,7 @@ interface QueuePanelProps {
   currentUserId?: string;
   canOrganize: boolean;
   canAddQueue: boolean;
+  christmasEnabled: boolean;
   onReorder: (itemIds: string[]) => void;
   onRemove: (itemId: string) => void;
   onShuffle: () => void;
@@ -151,6 +153,7 @@ export function QueuePanel({
   currentUserId,
   canOrganize,
   canAddQueue,
+  christmasEnabled,
   onReorder,
   onRemove,
   onShuffle,
@@ -207,10 +210,13 @@ export function QueuePanel({
         {currentItem ? (
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <div className="size-14 rounded-xl shrink-0 bg-violet-600/20 border border-violet-500/35 text-violet-300 flex items-center justify-center">
+              <div className="relative size-14 rounded-xl shrink-0 bg-violet-600/20 border border-violet-500/35 text-violet-300 flex items-center justify-center">
                 <Disc3
                   className={`size-7 ${!playback.pause ? "animate-spin [animation-duration:4s]" : ""}`}
                 />
+                {christmasEnabled && (
+                  <SantaHatIcon className="absolute -top-3 -right-2 w-7 h-5 pointer-events-none" />
+                )}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-bold truncate">{currentItem.music.name}</p>
@@ -229,14 +235,14 @@ export function QueuePanel({
             </div>
 
             {/* Vibe Meter + Vote Skip */}
-            <div className="flex items-center justify-between gap-2 pt-1">
-              <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div className="flex flex-wrap items-center gap-1">
                 {REACTION_EMOJIS.map((emoji) => (
                   <button
                     key={emoji}
                     type="button"
                     onClick={() => onSendReaction(emoji)}
-                    className="size-8 rounded-full bg-white/5 hover:bg-violet-600/25 hover:scale-125 active:scale-90 transition-all duration-150 flex items-center justify-center text-base"
+                    className="size-7 rounded-full bg-white/5 hover:bg-violet-600/25 hover:scale-125 active:scale-90 transition-all duration-150 flex items-center justify-center text-sm"
                     title={`Réagir ${emoji}`}
                   >
                     {emoji}

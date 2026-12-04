@@ -13,6 +13,7 @@ import {
   Radio,
   Search,
   ShieldCheck,
+  Snowflake,
   Sparkles,
   Users,
 } from "lucide-react";
@@ -20,6 +21,12 @@ import { useAuth } from "@/contexts/auth-context";
 import ApiService from "@/services/api.service";
 import { getDiscordGuildIconUrl, getDisplayName } from "@/lib/discord";
 import { DiscordAvatar } from "@/components/ui/discord-avatar";
+import {
+  ChristmasLightsBar,
+  SantaHatIcon,
+  SnowfallOverlay,
+  useChristmasTheme,
+} from "@/components/seasonal/christmas-decor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,6 +34,7 @@ import { GuildSummary } from "@jukebot/types";
 
 function PortalContent() {
   const { user, loading: authLoading, logout } = useAuth();
+  const christmas = useChristmasTheme();
   const searchParams = useSearchParams();
   const authError = searchParams.get("auth_error");
 
@@ -77,49 +85,76 @@ function PortalContent() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col relative">
+      <SnowfallOverlay enabled={christmas.enabled} />
       <header className="border-b border-white/10 bg-black/30 backdrop-blur-xl sticky top-0 z-20">
+        <ChristmasLightsBar enabled={christmas.enabled} />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="size-9 rounded-xl bg-violet-600 flex items-center justify-center shadow-lg shadow-violet-600/25">
+            <div className="relative size-9 rounded-xl bg-violet-600 flex items-center justify-center shadow-lg shadow-violet-600/25">
               <Disc3 className="size-5 text-white animate-spin [animation-duration:8s]" />
+              {christmas.enabled && (
+                <SantaHatIcon className="absolute -top-3 -right-2 w-7 h-5 pointer-events-none" />
+              )}
             </div>
-            <div>
+            <div className="flex items-center flex-wrap gap-2">
               <span className="font-bold text-lg tracking-tight">Jukebot</span>
-              <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30">
                 Discord Jam
               </span>
+              {christmas.enabled && (
+                <span className="text-xs px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                  Édition Noël ❄️
+                </span>
+              )}
             </div>
           </div>
 
-          {user ? (
-            <div className="flex items-center gap-3">
-              <div className="hidden sm:flex items-center gap-2.5 bg-white/5 border border-white/10 rounded-full pl-1.5 pr-3 py-1">
-                <DiscordAvatar user={user} size={26} />
-                <span className="text-sm font-medium">
-                  {getDisplayName(user)}
-                </span>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => void logout()}
-                className="text-muted-foreground hover:text-foreground gap-1.5"
-              >
-                <LogOut className="size-4" />
-                <span className="hidden sm:inline">Déconnexion</span>
-              </Button>
-            </div>
-          ) : (
+          <div className="flex items-center gap-2">
             <Button
-              asChild
-              className="bg-[#5865F2] hover:bg-[#4752C4] text-white font-medium gap-2 shadow-lg shadow-[#5865F2]/25"
+              type="button"
+              size="icon"
+              variant={christmas.enabled ? "secondary" : "ghost"}
+              onClick={christmas.toggle}
+              title="Activer / désactiver le thème Noël"
+              className={`size-8 active:scale-90 transition-transform ${
+                christmas.enabled
+                  ? "text-sky-300 border border-sky-400/30"
+                  : "text-muted-foreground"
+              }`}
             >
-              <a href={ApiService.getDiscordLoginUrl()}>
-                Se connecter avec Discord
-              </a>
+              <Snowflake className="size-4" />
             </Button>
-          )}
+
+            {user ? (
+              <div className="flex items-center gap-3">
+                <div className="hidden sm:flex items-center gap-2.5 bg-white/5 border border-white/10 rounded-full pl-1.5 pr-3 py-1">
+                  <DiscordAvatar user={user} size={26} />
+                  <span className="text-sm font-medium">
+                    {getDisplayName(user)}
+                  </span>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => void logout()}
+                  className="text-muted-foreground hover:text-foreground gap-1.5"
+                >
+                  <LogOut className="size-4" />
+                  <span className="hidden sm:inline">Déconnexion</span>
+                </Button>
+              </div>
+            ) : (
+              <Button
+                asChild
+                className="bg-[#5865F2] hover:bg-[#4752C4] text-white font-medium gap-2 shadow-lg shadow-[#5865F2]/25"
+              >
+                <a href={ApiService.getDiscordLoginUrl()}>
+                  Se connecter avec Discord
+                </a>
+              </Button>
+            )}
+          </div>
         </div>
       </header>
 

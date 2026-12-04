@@ -15,6 +15,10 @@ import { BlindTestOverlay } from "@/components/jam/blind-test-overlay";
 import { SoundpadSheet } from "@/components/jam/soundpad-sheet";
 import { StatsDialog } from "@/components/jam/stats-dialog";
 import { PermissionsDialog } from "@/components/jam/permissions-dialog";
+import {
+  SnowfallOverlay,
+  useChristmasTheme,
+} from "@/components/seasonal/christmas-decor";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
@@ -25,6 +29,7 @@ interface JamRoomProps {
 export function JamRoom({ guildId }: JamRoomProps) {
   const { user, loading: authLoading, logout } = useAuth();
   const jam = useJamSocket(guildId, Boolean(user));
+  const christmas = useChristmasTheme();
 
   const [blindTestOpen, setBlindTestOpen] = useState(false);
   const [soundpadOpen, setSoundpadOpen] = useState(false);
@@ -151,6 +156,7 @@ export function JamRoom({ guildId }: JamRoomProps) {
     currentUserId: user.id,
     canOrganize,
     canAddQueue,
+    christmasEnabled: christmas.enabled,
     onReorder: (itemIds: string[]) =>
       jam.send({ type: "reorder_queue", payload: { itemIds } }),
     onRemove: (itemId: string) =>
@@ -167,7 +173,8 @@ export function JamRoom({ guildId }: JamRoomProps) {
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
+    <div className="h-screen flex flex-col overflow-hidden relative">
+      <SnowfallOverlay enabled={christmas.enabled} />
       <audio
         ref={previewAudioRef}
         onEnded={() => setPreviewHash(null)}
@@ -188,6 +195,8 @@ export function JamRoom({ guildId }: JamRoomProps) {
           jam.blindTest.status === "playing_round" ||
           jam.blindTest.status === "round_reveal"
         }
+        christmasEnabled={christmas.enabled}
+        onToggleChristmas={christmas.toggle}
         onSelectChannel={(channelId) =>
           jam.send({ type: "update_vc", payload: { channelId } })
         }
@@ -253,6 +262,7 @@ export function JamRoom({ guildId }: JamRoomProps) {
         canControl={canPlaybackControl}
         canOrganize={canOrganize}
         hasQueue={jam.queue.length > 0}
+        christmasEnabled={christmas.enabled}
         onTogglePause={() =>
           jam.send({
             type: "pause_state_updated",

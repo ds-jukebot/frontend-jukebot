@@ -7,6 +7,7 @@ import {
   LogOut,
   Radio,
   Shield,
+  Snowflake,
   Trophy,
   Volume2,
   Zap,
@@ -14,6 +15,7 @@ import {
 import { Channel, DiscordUser, JamListener } from "@jukebot/types";
 import { getDisplayName } from "@/lib/discord";
 import { DiscordAvatar } from "@/components/ui/discord-avatar";
+import { ChristmasLightsBar } from "@/components/seasonal/christmas-decor";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -32,6 +34,8 @@ interface JamHeaderProps {
   canControlPlayback: boolean;
   canManagePermissions: boolean;
   blindTestActive: boolean;
+  christmasEnabled: boolean;
+  onToggleChristmas: () => void;
   onSelectChannel: (channelId: string) => void;
   onOpenBlindTest: () => void;
   onOpenSoundpad: () => void;
@@ -49,6 +53,8 @@ export function JamHeader({
   canControlPlayback,
   canManagePermissions,
   blindTestActive,
+  christmasEnabled,
+  onToggleChristmas,
   onSelectChannel,
   onOpenBlindTest,
   onOpenSoundpad,
@@ -57,8 +63,9 @@ export function JamHeader({
   onLogout,
 }: JamHeaderProps) {
   return (
-    <header className="border-b border-white/10 bg-[#101019]/95 backdrop-blur-xl px-4 py-3">
-      <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+    <header className="relative z-20 border-b border-white/10 bg-[#101019]/95 backdrop-blur-xl">
+      <ChristmasLightsBar enabled={christmasEnabled} />
+      <div className="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Button
             asChild
@@ -87,6 +94,11 @@ export function JamHeader({
             <span className="font-bold text-sm sm:text-base tracking-tight">
               Discord Jam
             </span>
+            {christmasEnabled && (
+              <span className="hidden sm:inline-flex text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                Noël ❄️
+              </span>
+            )}
           </div>
 
           <Select
@@ -146,6 +158,21 @@ export function JamHeader({
 
         {/* Fun & Admin Actions */}
         <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            size="icon"
+            variant={christmasEnabled ? "secondary" : "ghost"}
+            onClick={onToggleChristmas}
+            title="Activer / désactiver le thème Noël"
+            className={`size-8 active:scale-90 transition-transform ${
+              christmasEnabled
+                ? "text-sky-300 border border-sky-400/35"
+                : "text-muted-foreground"
+            }`}
+          >
+            <Snowflake className="size-3.5" />
+          </Button>
+
           <Button
             type="button"
             size="sm"
